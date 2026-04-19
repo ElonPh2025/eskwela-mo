@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ESKWELA MO — What does one kid in school actually cost per month?</title>
+<meta name="description" content="A tiny calculator for Filipino parents. Tuition is just the brochure price. Add baon, uniforms, service, projects, contributions — and see the real monthly cost of schooling one child." />
+<meta property="og:title" content="ESKWELA MO — What does one kid in school actually cost per month?" />
+<meta property="og:description" content="Tuition is only the sticker price. Baon, service, uniforms, projects, contributions — the real monthly cost of sending one Filipino kid to school, in one honest number." />
+<meta property="og:type" content="website" />
+<style>
+  :root{
+    --bg:#FAF9F7;
+    --ink:#1F1B16;
+    --ink-soft:#4A4540;
+    --line:#E7E2DA;
+    --line-soft:#EFEAE2;
+    --accent:#C96442;
+    --accent-soft:#F4E6DE;
+    --warn:#8A3E22;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,"Söhne","Inter","Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:56px 28px 96px}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);padding:4px 10px;border:1px solid var(--accent);border-radius:999px;background:#fff}
+  h1{font-family:"Iowan Old Style","Charter","Georgia",serif;font-weight:600;font-size:44px;line-height:1.08;letter-spacing:-.01em;margin:22px 0 10px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .sub{color:var(--ink-soft);font-size:17px;max-width:58ch;margin:0 0 36px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;margin:22px 0}
+  .card h2{font-family:"Iowan Old Style","Charter","Georgia",serif;font-weight:600;font-size:22px;margin:0 0 4px;letter-spacing:-.005em}
+  .card .hint{color:var(--ink-soft);font-size:14px;margin:0 0 22px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:var(--ink)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:520px){.row{grid-template-columns:1fr}}
+  select,input[type="number"]{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);background:#fff;border-radius:9px;color:var(--ink);transition:border-color .12s ease}
+  input[type="number"]:focus,select:focus{outline:none;border-color:var(--accent)}
+  input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  input[type="number"]{-moz-appearance:textfield}
+  .peso{position:relative}
+  .peso input{padding-left:28px}
+  .peso::before{content:"₱";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-soft);font-size:15px}
+  .note{font-size:12px;color:var(--ink-soft);margin-top:4px}
+  .btn{appearance:none;border:none;background:var(--ink);color:#fff;font:inherit;font-weight:600;font-size:15px;padding:14px 22px;border-radius:10px;cursor:pointer;transition:background .15s ease, transform .05s ease}
+  .btn:hover{background:#000}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .result{display:none}
+  .result.show{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .total{font-family:"Iowan Old Style","Charter","Georgia",serif;font-size:46px;font-weight:600;letter-spacing:-.01em;line-height:1;margin:6px 0 4px;color:var(--ink)}
+  .total-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .tuition-vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  @media (max-width:520px){.tuition-vs{grid-template-columns:1fr}}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .stat .n{font-weight:600;font-size:22px;margin-top:2px}
+  .stat small{color:var(--ink-soft);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .bar{height:10px;background:var(--line-soft);border-radius:6px;overflow:hidden;margin:18px 0 6px;display:flex}
+  .bar span{display:block;height:100%}
+  .bar .t{background:var(--ink)}
+  .bar .e{background:var(--accent)}
+  .bar-legend{display:flex;gap:14px;font-size:12px;color:var(--ink-soft)}
+  .bar-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+  td{padding:9px 0;border-bottom:1px dashed var(--line)}
+  td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+  .headline{background:var(--accent-soft);border:1px solid #EBC8B6;border-radius:12px;padding:18px 20px;margin-top:20px;color:var(--warn);font-size:15px;line-height:1.5}
+  .headline strong{color:var(--accent)}
+  .prompt-box{background:#1F1B16;color:#F6F1EA;border-radius:12px;padding:20px;margin-top:22px;font-family:ui-monospace,"SF Mono","Menlo",monospace;font-size:13px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word;max-height:340px;overflow:auto}
+  .copy-row{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--ink-soft)}
+  .copied{color:var(--accent);font-weight:600;opacity:0;transition:opacity .2s}
+  .copied.show{opacity:1}
+  footer{margin-top:64px;padding-top:28px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-soft);line-height:1.6}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">Day 11 · Filipino household AI tools</span>
+  <h1>ESKWELA <em>MO</em></h1>
+  <p class="sub">Tuition is only the sticker price. Baon, service, uniforms, projects, contributions — the real monthly cost of sending one kid to school, in one honest number.</p>
+
+  <div class="card">
+    <h2>Tell me about the kid</h2>
+    <p class="hint">Just one child. We'll compute per-month, all-in.</p>
+
+    <div class="row">
+      <div>
+        <label for="school">School type</label>
+        <select id="school">
+          <option value="public">Public school (free tuition)</option>
+          <option value="private-low" selected>Private — small / parochial</option>
+          <option value="private-mid">Private — mid-tier</option>
+          <option value="private-high">Private — big-name</option>
+          <option value="international">International / IB</option>
+          <option value="college-public">College — state university</option>
+          <option value="college-private">College — private</option>
+        </select>
+      </div>
+      <div>
+        <label for="level">Level</label>
+        <select id="level">
+          <option value="kinder">Kinder / Prep</option>
+          <option value="elem" selected>Elementary</option>
+          <option value="jhs">Junior High</option>
+          <option value="shs">Senior High</option>
+          <option value="college">College</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="tuition">Tuition per year (what the brochure says)</label>
+    <div class="peso"><input id="tuition" type="number" min="0" step="1000" placeholder="e.g. 60000" /></div>
+    <p class="note">Public school or full scholarship? Leave at 0. We'll still count the "everything else."</p>
+
+    <div class="row">
+      <div>
+        <label for="days">School days per month</label>
+        <input id="days" type="number" min="0" max="30" step="1" value="20" />
+      </div>
+      <div>
+        <label for="baon">Baon / snack per school day</label>
+        <div class="peso"><input id="baon" type="number" min="0" step="10" placeholder="e.g. 100" /></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="transport">Transport per school day</label>
+        <div class="peso"><input id="transport" type="number" min="0" step="10" placeholder="jeep/tric/service/gas" /></div>
+      </div>
+      <div>
+        <label for="service">OR school service per month (one-shot)</label>
+        <div class="peso"><input id="service" type="number" min="0" step="100" placeholder="if service van/bus" /></div>
+      </div>
+    </div>
+    <p class="note">Fill whichever matches your setup. If both, we'll add them.</p>
+
+    <div class="row">
+      <div>
+        <label for="uniform">Uniforms + shoes per year</label>
+        <div class="peso"><input id="uniform" type="number" min="0" step="500" placeholder="e.g. 4000" /></div>
+      </div>
+      <div>
+        <label for="supplies">School supplies + books per year</label>
+        <div class="peso"><input id="supplies" type="number" min="0" step="500" placeholder="e.g. 6000" /></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="projects">Projects + field trips per year</label>
+        <div class="peso"><input id="projects" type="number" min="0" step="500" placeholder="e.g. 3000" /></div>
+      </div>
+      <div>
+        <label for="misc">PTA + ID + contributions per year</label>
+        <div class="peso"><input id="misc" type="number" min="0" step="200" placeholder="e.g. 2000" /></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="tutor">Tutor / review center per month</label>
+        <div class="peso"><input id="tutor" type="number" min="0" step="200" placeholder="0 if none" /></div>
+      </div>
+      <div>
+        <label for="wifi">Data / wifi share for school per month</label>
+        <div class="peso"><input id="wifi" type="number" min="0" step="100" placeholder="0 if none" /></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="go">Compute the real number</button>
+      <button class="btn ghost" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <div id="result" class="result">
+    <div class="card">
+      <div class="total-label">The real monthly cost of one kid in school</div>
+      <div class="total" id="monthlyTotal">₱0</div>
+      <div class="note" id="yearlyEcho">That's ₱0 per year — annualized.</div>
+
+      <div class="bar" aria-hidden="true">
+        <span class="t" id="barT"></span>
+        <span class="e" id="barE"></span>
+      </div>
+      <div class="bar-legend">
+        <span><i style="background:#1F1B16"></i>Tuition</span>
+        <span><i style="background:#C96442"></i>Everything else</span>
+      </div>
+
+      <div class="tuition-vs">
+        <div class="stat"><small>Tuition, monthly</small><div class="n" id="tuitionMo">₱0</div></div>
+        <div class="stat"><small>Everything else, monthly</small><div class="n" id="elseMo">₱0</div></div>
+      </div>
+
+      <div class="headline" id="headline"></div>
+
+      <div class="kicker" style="margin-top:22px">Breakdown — per month</div>
+      <table id="breakdown"></table>
+    </div>
+
+    <div class="card">
+      <h2>Your AI-ready prompt</h2>
+      <p class="hint">Paste this into Claude or any AI chat for a personalized next step — where to trim, where you're actually spending fine, and what to plan for.</p>
+      <div class="prompt-box" id="prompt"></div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn" id="copyBtn">Copy prompt</button>
+        <span class="copied" id="copied">Copied.</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>ESKWELA MO is part of a daily series of tiny, single-file AI tools for Filipino households. No signup. No tracking. No app to download. Just one honest number and a prompt you can take anywhere.</p>
+    <p>Previous tools: <a href="https://elonph2025.github.io/meter-mo">METER MO</a> · <a href="https://elonph2025.github.io/pamasahe-mo">PAMASAHE MO</a> · <a href="https://elonph2025.github.io/gasul-mo">GASUL MO</a> · <a href="https://elonph2025.github.io/gamot-mo">GAMOT MO</a> · <a href="https://elonph2025.github.io/tubig-mo">TUBIG MO</a> · <a href="https://elonph2025.github.io/palengke-mo">PALENGKE MO</a> · <a href="https://elonph2025.github.io/padala-mo">PADALA MO</a> · <a href="https://elonph2025.github.io/load-mo">LOAD MO</a> · <a href="https://elonph2025.github.io/internet-mo">INTERNET MO</a> · <a href="https://elonph2025.github.io/subs-mo">SUBS MO</a>.</p>
+  </footer>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const peso = (n) => "₱" + Math.round(n).toLocaleString("en-PH");
+
+  function num(id){
+    const v = parseFloat($(id).value);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  }
+
+  function compute(){
+    const tuitionYr = num("tuition");
+    const days = num("days") || 20;
+    const baon = num("baon");
+    const transport = num("transport");
+    const service = num("service");
+    const uniformYr = num("uniform");
+    const suppliesYr = num("supplies");
+    const projectsYr = num("projects");
+    const miscYr = num("misc");
+    const tutor = num("tutor");
+    const wifi = num("wifi");
+
+    const tuitionMo = tuitionYr / 12;
+    const baonMo = baon * days;
+    const transportMo = transport * days;
+    const serviceMo = service;
+    const uniformMo = uniformYr / 12;
+    const suppliesMo = suppliesYr / 12;
+    const projectsMo = projectsYr / 12;
+    const miscMo = miscYr / 12;
+
+    const elseMo = baonMo + transportMo + serviceMo + uniformMo + suppliesMo + projectsMo + miscMo + tutor + wifi;
+    const total = tuitionMo + elseMo;
+    const yearly = total * 12;
+
+    $("monthlyTotal").textContent = peso(total);
+    $("yearlyEcho").textContent = "That's " + peso(yearly) + " per year — annualized.";
+    $("tuitionMo").textContent = peso(tuitionMo);
+    $("elseMo").textContent = peso(elseMo);
+
+    const tPct = total > 0 ? Math.max(1, (tuitionMo / total) * 100) : 50;
+    const ePct = 100 - tPct;
+    $("barT").style.width = tPct + "%";
+    $("barE").style.width = ePct + "%";
+
+    const rows = [
+      ["Tuition", tuitionMo],
+      ["Baon", baonMo],
+      ["Daily transport", transportMo],
+      ["School service", serviceMo],
+      ["Uniforms + shoes", uniformMo],
+      ["Supplies + books", suppliesMo],
+      ["Projects + field trips", projectsMo],
+      ["PTA + ID + contributions", miscMo],
+      ["Tutor / review", tutor],
+      ["Data / wifi share", wifi]
+    ].filter(r => r[1] > 0);
+
+    $("breakdown").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${peso(r[1])}</td></tr>`).join("");
+
+    let msg;
+    if (tuitionYr === 0 && elseMo > 0){
+      msg = `Tuition is free — but you're still spending <strong>${peso(elseMo)} every month</strong> on everything else. "Free school" is never actually free.`;
+    } else if (tuitionMo > 0 && elseMo > tuitionMo){
+      msg = `You are spending <strong>${peso(elseMo)} a month</strong> on things that aren't tuition. That's more than the tuition itself. The brochure price was the wrong number to plan around.`;
+    } else if (tuitionMo > 0){
+      const ratio = elseMo / tuitionMo;
+      msg = `For every ₱1 of tuition, you're spending <strong>₱${ratio.toFixed(2)}</strong> more on everything else. That's the part nobody quotes you at enrollment.`;
+    } else {
+      msg = `Fill in the fields to see the real monthly number.`;
+    }
+    $("headline").innerHTML = msg;
+
+    const schoolLabel = $("school").options[$("school").selectedIndex].text;
+    const levelLabel = $("level").options[$("level").selectedIndex].text;
+
+    const prompt = `I am a Filipino parent budgeting for one child in school.
+
+Setup:
+- School type: ${schoolLabel}
+- Level: ${levelLabel}
+- School days per month: ${days}
+
+Monthly breakdown (₱):
+- Tuition: ${Math.round(tuitionMo)}
+- Baon: ${Math.round(baonMo)}
+- Daily transport: ${Math.round(transportMo)}
+- School service: ${Math.round(serviceMo)}
+- Uniforms + shoes: ${Math.round(uniformMo)}
+- Supplies + books: ${Math.round(suppliesMo)}
+- Projects + field trips: ${Math.round(projectsMo)}
+- PTA + ID + contributions: ${Math.round(miscMo)}
+- Tutor / review: ${Math.round(tutor)}
+- Data / wifi share: ${Math.round(wifi)}
+
+Real monthly total: ${Math.round(total)}
+Real yearly total: ${Math.round(yearly)}
+Non-tuition share: ${Math.round(elseMo)} per month
+
+Please do three things:
+1. Tell me which line items are unusually high or low for a Filipino household at this school type and level, in plain language.
+2. Suggest the three concrete moves that would cut the biggest peso amount with the least disruption to the kid's school life — not generic saving tips, specific ones.
+3. Flag the costs I probably haven't budgeted for yet but should expect in the next 12 months for this level (recognition day, graduation, uniform outgrowing, laptop, entrance exams, etc.).
+
+Keep it specific and Metro Manila-grounded. No fluff.`;
+
+    $("prompt").textContent = prompt;
+    $("result").classList.add("show");
+    requestAnimationFrame(() => $("result").scrollIntoView({behavior:"smooth", block:"start"}));
+  }
+
+  $("go").addEventListener("click", compute);
+
+  $("reset").addEventListener("click", () => {
+    ["tuition","baon","transport","service","uniform","supplies","projects","misc","tutor","wifi"].forEach(id => $(id).value = "");
+    $("days").value = 20;
+    $("school").value = "private-low";
+    $("level").value = "elem";
+    $("result").classList.remove("show");
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  $("copyBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("prompt").textContent);
+      $("copied").classList.add("show");
+      setTimeout(() => $("copied").classList.remove("show"), 1400);
+    } catch(e){
+      const r = document.createRange();
+      r.selectNode($("prompt"));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(r);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) compute();
+  });
+</script>
+</body>
+</html>
